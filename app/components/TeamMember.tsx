@@ -1,6 +1,5 @@
 import Image from "next/image"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import styles from "../about/about.module.css"
 
 interface TeamMemberProps {
   name: string
@@ -8,26 +7,26 @@ interface TeamMemberProps {
   image: string
   bio: string
   scale?: number
+  origin?: string
+  priority?: boolean
 }
 
-export default function TeamMember({ name, title, image, bio, scale = 1 }: TeamMemberProps) {
+export default function TeamMember({ name, title, image, bio, scale = 1, origin, priority }: TeamMemberProps) {
   return (
-    <div className="bg-white p-6 rounded-lg shadow-sm">
-      <div className="flex flex-col items-center">
-        <div className="w-48 h-48 relative overflow-hidden rounded-full">
-          <Image
-            src={image}
-            alt={name}
-            fill
-            className="object-cover"
-            style={{ transform: `scale(${scale})` }}
-          />
-        </div>
-        <h3 className="mt-4 text-xl font-semibold">{name}</h3>
-        <p className="text-gray-600">{title}</p>
-        <p className="mt-4 text-gray-600 text-center">{bio}</p>
+    <article className="reveal">
+      <div className={styles.portrait}>
+        <Image
+          src={image}
+          alt={name}
+          fill
+          priority={priority}
+          sizes="(max-width: 639px) 100vw, (max-width: 1079px) 50vw, (max-width: 1319px) 25vw, 282px"
+          style={{ transform: `scale(${scale})`, transformOrigin: origin }}
+        />
       </div>
-    </div>
+      <h2 className={styles.name}>{name}</h2>
+      <p className={styles.role}>{title}</p>
+      <p className={styles.bio}>{bio}</p>
+    </article>
   )
 }
-

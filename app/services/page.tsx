@@ -1,82 +1,112 @@
-import Image from "next/image"
-import Contact from "../components/Contact"
-import { FadeInWhenVisible, StaggerChildren, StaggerItem } from "../components/Animations"
+import type { Metadata } from "next"
+import Link from "next/link"
+import { ArrowDown, ArrowRight } from "lucide-react"
+import styles from "./services.module.css"
 
-interface Service {
-  title: string
-  icon: string
-  description: string
+export const metadata: Metadata = {
+  title: "Small Business Accounting Services",
+  description:
+    "Explore QuickBooks Online cleanup, monthly bookkeeping, live training, financial advisory, and tax preparation, with support in four languages.",
 }
 
-export default function ServicesPage() {
-  const services: Service[] = [
-    {
-      title: "Cleanup",
-      icon: "/cleanup.png",
-      description:
-        "We specialize in providing efficient catch-up and clean-up bookkeeping services tailored to your business needs. Our U.S.-based bookkeepers are well-versed in various industries and can help you get your financial records organized. We ensure transparency and clarity in our process, giving you peace of mind as we bring your online quickbooks up to date.",
-    },
-    {
-      title: "Quickbooks Accounting",
-      icon: "/monthly-accounting.png",
-      description:
-        "Bookkeeping is a vital element for the success and sustainability of any business. Maintaining precise monthly financial records enables you to make data-driven decisions, manage cash flow effectively, and prepare for tax obligations without stress, reducing risk of errors and potential fines from tax authorities. Our proactive approach provides a dedicated bookkeeper that enables your business to benefit from accounting services tailored to your specific needs.",
-    },
-    {
-      title: "Quickbooks Online Training",
-      icon: "/training.png",
-      description:
-        "We are Fast, Experienced Professionals with a wide range of experience in multiple industries to assist you in learning to maintain your own QuickBooks. We help small business owners build confidence with comprehensive training and live help tailored to meet your needs.",
-    },
-    {
-      title: "Financial Advisory",
-      icon: "/advising.png",
-      description:
-        "When there are difficult tasks to be performed, our advisors provide deep expertise and a quick turnaround to review your company's books, inspect your financial health, and resolve quickbooks issues you cannot do on your own nor have time to accomplish.",
-    },
-    {
-      title: "Tax Preparation",
-      icon: "/taxprep.png",
-      description:
-        "Proper tax preparation can be a game-changer. Our objective is to provide you with tax ready books at all times, ensuring compliance with tax laws and proactively minimizing your tax liability.",
-    },
-    {
-      title: "Multi-lingual Services",
-      icon: "/services.png",
-      description:
-        "We provide real-time live services to effectively communicate with our clients. Languages include English, French, Spanish, and Mandarin Chinese.",
-    },
-  ]
+const services = [
+  {
+    id: "cleanup",
+    title: "Bookkeeping cleanup",
+    summary: "Catch-up bookkeeping fills in missing months. Cleanup corrects mistakes in the entries you already have.",
+    detail:
+      "Our U.S.-based bookkeepers can help with either or both in QuickBooks Online. If you’re unsure how far back to go, start with the last month you know was accurate.",
+  },
+  {
+    id: "accounting",
+    title: "Monthly accounting",
+    summary: "A dedicated bookkeeper keeps your income and expenses up to date in QuickBooks Online each month.",
+    detail:
+      "With current records, you can compare spending from month to month, track cash flow, and prepare for taxes without having to piece together a year’s worth of transactions at once.",
+  },
+  {
+    id: "training",
+    title: "QuickBooks Online training",
+    summary: "Learn to keep your own books with live guidance on the tasks you handle most often.",
+    detail:
+      "Bring a question from your day-to-day work, like how to apply a payment to an invoice or why an expense appears twice. We’ll walk through it with you in QuickBooks Online.",
+  },
+  {
+    id: "advisory",
+    title: "Financial advisory",
+    summary: "Sales are up, so why is cash tight? Our advisors review your books to help you answer questions like this.",
+    detail:
+      "We can help you understand what’s changed in your business finances or work through a specific QuickBooks issue, like an account balance that doesn’t match your records.",
+  },
+  {
+    id: "tax",
+    title: "Tax preparation",
+    summary: "We help keep your books ready for tax season and look for opportunities to reduce your business’s tax liability.",
+    detail:
+      "When you reach out, tell us which tax year you’re preparing for, how your business files, and whether your books are current. That helps us identify any cleanup needed before filing.",
+  },
+  {
+    id: "languages",
+    title: "Multilingual support",
+    summary: "Talk with our team in English, French, Spanish, or Mandarin Chinese.",
+    detail:
+      "Let us know which language you prefer when you get in touch. You can discuss your records and ask follow-up questions in real time.",
+  },
+]
 
+export default function ServicesPage() {
   return (
     <>
-      <FadeInWhenVisible>
-        <div className="pt-40 pb-24 px-4 bg-gray-50">
-          <div className="container mx-auto max-w-6xl">
-            <div className="mb-12">
-              <h1 className="text-sm text-gray-600 mb-2">Our Services</h1>
-              <h2 className="text-3xl md:text-4xl font-bold">What we provide</h2>
-            </div>
-
-            <StaggerChildren className="space-y-16">
-              {services.map((service, index) => (
-                <StaggerItem key={index} className="flex flex-col items-center text-center max-w-3xl mx-auto">
-                  <Image
-                    src={service.icon || "/placeholder.svg"}
-                    alt={`${service.title} icon`}
-                    width={96}
-                    height={96}
-                    className="w-24 h-24 rounded-full bg-[#E8F5E9] mb-6"
-                  />
-                  <h3 className="text-xl font-semibold mb-4">{service.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{service.description}</p>
-                </StaggerItem>
-              ))}
-            </StaggerChildren>
-          </div>
+      <header className={`wrap ${styles.intro}`}>
+        <div>
+          <p className="kicker">Our services</p>
+          <h1 className="page-title">Small business accounting.</h1>
+          <p className={`lead ${styles.lead}`}>
+            Get caught up in QuickBooks Online, hand off your monthly bookkeeping, or learn to keep your own books with live help.
+          </p>
+          <Link href="/contact" className="btn">
+            Request a consultation <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </div>
-      </FadeInWhenVisible>
-      <Contact />
+        <nav className={styles.index} aria-label="Jump to a service">
+          {services.map(({ id, title }, index) => (
+            <a key={id} href={`#${id}`}>
+              <span className={styles.number} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              {title}
+              <ArrowDown size={17} aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      <div className="wrap">
+        {services.map(({ id, title, summary, detail }, index) => (
+          <section key={id} id={id} className={styles.service} aria-labelledby={`${id}-title`}>
+            <div className={`reveal ${styles.row}`}>
+              <span className={styles.number} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <h2 id={`${id}-title`}>{title}</h2>
+              <div className={styles.copy}>
+                <p>{summary}</p>
+                <p>{detail}</p>
+              </div>
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <section className={styles.contact}>
+        <div className={`wrap reveal ${styles.nextStep}`}>
+          <div>
+            <h2 className="section-title">Not sure where to start?</h2>
+            <p className="lead">
+              Tell us what’s taking up your time and we’ll help you choose a service. Base plans start at $300 per month.
+            </p>
+          </div>
+          <Link href="/contact" className="btn">
+            Talk to our team <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
     </>
   )
 }
