@@ -1,0 +1,133 @@
+.intro {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  align-items: center;
+  gap: clamp(48px, 7vw, 100px);
+  padding-block: clamp(64px, 8vw, 112px);
+}
+
+.intro h1 {
+  margin-top: 20px;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 52ch;
+  margin-block: 24px 32px;
+}
+
+.index {
+  border-top: 1px solid var(--line);
+}
+
+.index a {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+  min-height: 56px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.index svg {
+  flex: none;
+  margin-left: auto;
+  color: var(--teal);
+}
+
+.index a:is(:hover, :focus-visible) {
+  color: var(--teal);
+  border-color: currentColor;
+}
+
+.number {
+  color: var(--teal);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+.service {
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 84px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 5% 39% 1fr;
+  column-gap: 3%;
+  align-items: baseline;
+  padding-block: clamp(44px, 5.5vw, 80px);
+}
+
+.row h2 {
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.copy {
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.copy p:first-child {
+  margin-bottom: 14px;
+  color: var(--ink);
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+  line-height: 1.5;
+}
+
+.contact {
+  background: var(--mist);
+}
+
+.nextStep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding-block: clamp(64px, 8vw, 112px);
+}
+
+.nextStep p {
+  max-width: 54ch;
+  margin-top: 18px;
+}
+
+.nextStep a {
+  flex-shrink: 0;
+}
+
+@media (max-width: 840px) {
+  .intro {
+    grid-template-columns: 1fr;
+  }
+
+  .intro h1 {
+    max-width: 15ch;
+  }
+
+  .row {
+    grid-template-columns: auto 1fr;
+    gap: 20px 16px;
+  }
+
+  .copy {
+    grid-column: 1 / -1;
+    max-width: 65ch;
+  }
+
+  .nextStep {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

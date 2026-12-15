@@ -1,169 +1,138 @@
 "use client"
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent } from "@/components/ui/card"
+import { useState, type FormEvent } from "react"
+import { ArrowRight } from "lucide-react"
+import { contactMethods, emailPattern, phonePattern, services, taxFilings } from "./contact-fields"
 import { sendEmail } from "./send-email"
+import styles from "./contact.module.css"
 
-import { ToastAction } from "@/components/ui/toast"
-import { useToast } from "@/hooks/use-toast"
+type Status = "idle" | "pending" | "invalid" | "error" | "success"
 
-export type EmailContent = {
-  name: string
-  email: string
-  phone: string
-  preferredContact: string
-  taxFiling: string
-  revenue: string
-  quickbooks: string
-  service: string
+function Options({ choices }: { choices: Record<string, string> }) {
+  return Object.entries(choices).map(([value, label]) => (
+    <option key={value} value={value}>{label}</option>
+  ))
 }
 
 export default function ContactForm() {
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const { toast } = useToast()
+  const [status, setStatus] = useState<Status>("idle")
+  const pending = status === "pending"
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setIsSubmitting(true)
-    // Add form submission logic here
-    const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(formData.entries());
-    const name = data.name.toString()
-    const email = data.email.toString()
-    const phone = data.phone.toString()
-    const preferredContact = data["preferred-contact"].toString()
-    const taxFiling = data["tax-filing"].toString()
-    const revenue = data.revenue.toString();
-    const quickbooks = data["quickbooks"].toString()
-    const service = data.service.toString();
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pending) return
 
-    const resp = await sendEmail({
-      name,
-      email,
-      phone,
-      preferredContact,
-      taxFiling,
-      revenue,
-      quickbooks,
-      service,
-    })
-    if (resp === "error") {
-      toast({
-        variant: "destructive",
-        title: "Error!",
-        description: "An error occurred while submitting your request.",
-        className: "bg-red-500 text-white"
-      })
-      setIsSubmitting(false);
-      return;
-    } else if (resp === "success") {
-      toast({
-        variant: "default",
-        title: "Success!",
-        description: "Your form has been submitted to Superior Cloud Accounting.",
-        className: "bg-green-500 text-white"
-      })
+    const form = event.currentTarget
+    const data = new FormData(form)
+    setStatus("pending")
+    try {
+      const result = await sendEmail(data)
+      if (result === "success") {
+        form.reset()
+        setStatus("success")
+      } else {
+        setStatus(result === "invalid" ? "invalid" : "error")
+      }
+    } catch {
+      setStatus("error")
     }
-    setIsSubmitting(false);
   }
 
   return (
-    <Card>
-      <CardContent className="p-6">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label htmlFor="name">Name</Label>
-              <Input id="name" name="name" required />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone #</Label>
-              <Input id="phone" name="phone" type="tel" required />
-            </div>
-          </div>
+    <form
+      className={styles.form}
+      aria-labelledby="consultation-heading"
+      method="post"
+      onSubmit={handleSubmit}
+      onChange={() => setStatus("idle")}
+    >
+      <h2 id="consultation-heading">Request a consultation</h2>
+      <p className={styles.note}>Fields marked * are required.</p>
 
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" required />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="preferred-contact">Preferred Contact</Label>
-              <Select name="preferred-contact">
-                <SelectTrigger>
-                  <SelectValue placeholder="Select preferred contact" />
-                </SelectTrigger>
-                <SelectContent className="bg-white">
-                  <SelectItem className="hover:cursor-pointer" value="email">Email</SelectItem>
-                  <SelectItem className="hover:cursor-pointer" value="phone">Phone</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+      <fieldset className={styles.fields} disabled={pending}>
+        <label>
+          Name *
+          <input
+            id="name"
+            name="name"
+            autoComplete="name"
+            required
+            maxLength={120}
+            pattern=".*\S.*"
+            title="Enter your name."
+          />
+        </label>
+        <label>
+          Phone number *
+          <input
+            id="phone"
+            type="tel"
+            name="phone"
+            autoComplete="tel"
+            required
+            maxLength={40}
+            pattern={phonePattern.source}
+            title="Enter a phone number with 7 to 15 digits."
+          />
+        </label>
+        <label>
+          Email address *
+          <input
+            id="email"
+            type="email"
+            name="email"
+            autoComplete="email"
+            required
+            maxLength={254}
+            pattern={emailPattern.source}
+            title="Enter an address such as name@example.com."
+          />
+        </label>
+        <label>
+          Preferred contact method
+          <select name="preferred-contact" defaultValue="">
+            <option value="">No preference</option>
+            <Options choices={contactMethods} />
+          </select>
+        </label>
+        <label className={styles.wide}>
+          Which service interests you?
+          <select name="service" defaultValue="">
+            <option value="">Not sure yet</option>
+            <Options choices={services} />
+          </select>
+        </label>
+        <label>
+          Tax filing type
+          <select name="tax-filing" defaultValue="">
+            <option value="">Not sure</option>
+            <Options choices={taxFilings} />
+          </select>
+        </label>
+        <label>
+          Annual revenue
+          <input id="revenue" name="revenue" maxLength={60} placeholder="Approximate amount" />
+        </label>
+        <fieldset className={`${styles.wide} ${styles.radios}`}>
+          <legend>Do you use QuickBooks Online?</legend>
+          <label><input type="radio" name="quickbooks" value="yes" defaultChecked /> Yes</label>
+          <label><input type="radio" name="quickbooks" value="no" /> No</label>
+        </fieldset>
+      </fieldset>
 
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label htmlFor="tax-filing">Tax Filing Type</Label>
-              <Select name="tax-filing">
-                <SelectTrigger>
-                  <SelectValue placeholder="Select tax filing type" />
-                </SelectTrigger>
-                <SelectContent className="bg-white">
-                  <SelectItem className="hover:cursor-pointer" value="schedule-c">Schedule C</SelectItem>
-                  <SelectItem className="hover:cursor-pointer" value="s-corporation">S Corporation</SelectItem>
-                  <SelectItem className="hover:cursor-pointer" value="c-corporation">C Corporation</SelectItem>
-                  <SelectItem className="hover:cursor-pointer" value="partnership">Partnership</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="revenue">Annual Revenue</Label>
-              <Input id="revenue" name="revenue" type="text" />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label>Do you currently use Quickbooks Online?</Label>
-            <RadioGroup defaultValue="yes" className="flex gap-4" name="quickbooks">
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="yes" id="yes" />
-                <Label htmlFor="yes">Yes</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="no" id="no" />
-                <Label htmlFor="no">No</Label>
-              </div>
-            </RadioGroup>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="service">Service</Label>
-            <Select name="service">
-              <SelectTrigger>
-                <SelectValue placeholder="Select service" />
-              </SelectTrigger>
-              <SelectContent className="bg-white">
-                <SelectItem className="hover:cursor-pointer" value="cleanup">Cleanup</SelectItem>
-                <SelectItem className="hover:cursor-pointer" value="monthly">Monthly Accounting</SelectItem>
-                <SelectItem className="hover:cursor-pointer" value="training">QuickBooks Training</SelectItem>
-                <SelectItem className="hover:cursor-pointer" value="advisory">Financial Advisory</SelectItem>
-                <SelectItem className="hover:cursor-pointer" value="tax">Tax Preparation</SelectItem>
-                <SelectItem className="hover:cursor-pointer" value="multilingual">Multi-lingual Services</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? "Submitting..." : "Submit"}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+      <button type="submit" className="btn" disabled={pending}>
+        <span aria-live="polite">{pending ? "Sending…" : "Send request"}</span>
+        <ArrowRight aria-hidden="true" size={18} />
+      </button>
+      <p role="status" className={styles.status}>
+        {status === "success" && "Thank you. Your request was sent. We’ll be in touch to arrange a time."}
+      </p>
+      <p role="alert" className={styles.error}>
+        {status === "invalid" && "Check your contact details and selections, then try again."}
+        {status === "error" && (
+          <>We couldn’t confirm your request. Please try again or call <a href="tel:+12086080931">(208) 608-0931</a>.</>
+        )}
+      </p>
+    </form>
   )
 }
-

@@ -1,76 +1,79 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 import TeamMember from "../components/TeamMember"
-import Mission from "../components/Mission"
-import Contact from "../components/Contact"
-import Image from "next/image"
-import { FadeInWhenVisible, StaggerChildren, StaggerItem } from "../components/Animations"
+import styles from "./about.module.css"
+
+export const metadata: Metadata = {
+  title: "Meet Our Team",
+  description:
+    "Meet the four people behind Superior Cloud Accounting and learn how they help business owners understand their finances and keep tax-ready books.",
+}
 
 export default function AboutPage() {
   return (
     <>
-      <FadeInWhenVisible>
-        <div className="pt-40 pb-24 px-4 bg-gray-50">
-          <div className="container mx-auto max-w-6xl">
-            <div className="mb-12">
-              <h1 className="text-sm text-gray-600 mb-2">About Us</h1>
-              <h2 className="text-3xl md:text-4xl font-bold">Who are we?</h2>
-            </div>
+      <div className={`wrap ${styles.intro}`}>
+        <p className="kicker">About us</p>
+        <h1 className="page-title">Meet our team</h1>
+        <p className="lead">
+          We came to Superior Cloud Accounting from fields as different as finance, law and agriculture.
+          Today, the four of us help business owners make sense of their books.
+        </p>
+      </div>
 
-            <StaggerChildren className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              <StaggerItem>
-                <TeamMember
-                  name="Stephanie Helms, CPA"
-                  title="Co-Founder"
-                  image="/stephanie.jpg"
-                  bio="Stephanie Helms CPA, Co-Founder Superior Cloud Accounting. Graduated from Northern Illinois University with a Bachelors in Economics and Masters in Finance. She has worked 25 years in accounting and finance in both the private and public sectors."
-                  scale={1.5}
-                />
-              </StaggerItem>
-              <StaggerItem>
-                <TeamMember
-                  name="Gary Helms, MBA"
-                  title="Co-Founder"
-                  image="/gary.jpg"
-                  bio="Gary Helms, MBA, Co-Founder Superior Cloud Accounting. Graduated from Northern Illinois University with a Masters degree in Business Administrations. He also holds Bachelors and Masters degrees from Utah State University. He has worked 20 years in finance and accounting."
-                  scale={1.5}
-                />
-              </StaggerItem>
-              <StaggerItem>
-                <TeamMember
-                  name="Sarah Aster"
-                  title="Sr. Accountant"
-                  image="/sarah.jpg"
-                  bio="Sarah Astier joined Superior Cloud Accounting in 2022. She is a Senior Accountant holding a J.D from Golden Gate University and also a degree in International Trade Law from the University of Paris X - Nanterre. Before becoming an accountant, she practiced law."
-                />
-              </StaggerItem>
-              <StaggerItem>
-                <TeamMember
-                  name="Hailey Bell"
-                  title="QBO ProAdvisor"
-                  image="/haileybell.jpg"
-                  bio="Hailey Bell is certified as a QuickBooks Online ProAdvisor. She holds a Masters degree in Agriculture focusing on Business Management and Equine Reproduction from Texas A&M. Hailey loves her work at Superior Cloud, using her problem-solving skills to help clients succeed."
-                  scale={1.3}
-                />
-              </StaggerItem>
-            </StaggerChildren>
+      <div className={`wrap ${styles.team}`}>
+        <TeamMember
+          name="Stephanie Helms"
+          title="Co-founder · CPA"
+          image="/stephanie.jpg"
+          scale={1.42}
+          origin="50% 46%"
+          priority
+          bio="Stephanie has spent 25 years in accounting and finance across the public and private sectors. She earned a bachelor’s in economics and a master’s in finance at Northern Illinois University."
+        />
+        <TeamMember
+          name="Gary Helms"
+          title="Co-founder · MBA"
+          image="/gary.jpg"
+          scale={1.32}
+          origin="50% 54%"
+          bio="Gary brings 20 years of experience in finance and accounting. He earned his MBA at Northern Illinois University and holds both a bachelor’s and a master’s degree from Utah State University."
+        />
+        <TeamMember
+          name="Sarah Aster"
+          title="Senior Accountant"
+          image="/sarah.jpg"
+          bio="Sarah practiced law before becoming an accountant. She joined Superior Cloud Accounting in 2022 and holds a J.D. from Golden Gate University and a degree in international trade law from the University of Paris X–Nanterre."
+        />
+        <TeamMember
+          name="Hailey Bell"
+          title="QuickBooks Online ProAdvisor"
+          image="/haileybell.jpg"
+          scale={1.42}
+          origin="50% 32%"
+          bio="A certified QuickBooks Online ProAdvisor, Hailey loves solving problems for clients. She earned a master’s in agriculture at Texas A&M, where she focused on business management and equine reproduction."
+        />
+      </div>
+
+      <section id="mission" className={styles.mission}>
+        <div className={`wrap reveal ${styles.missionContent}`}>
+          <div>
+            <p className="kicker">Our mission</p>
+            <h2 className="section-title">Books you can use all year.</h2>
+          </div>
+          <div>
+            <p className="lead">
+              Our goal is to give you a clear picture of your finances every month. We keep your
+              books ready for tax time and explain what’s changed so you can make decisions, build
+              trust with the people who rely on your reports, and look for ways to reduce your taxes.
+            </p>
+            <Link id="contact" href="/contact" className="btn">
+              Talk to our team <ArrowRight size={18} aria-hidden="true" />
+            </Link>
           </div>
         </div>
-      </FadeInWhenVisible>
-      {/* Team Photo Section */}
-      <FadeInWhenVisible>
-        <section className="w-full overflow-hidden">
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/people.jpg-p0PYYBP6FgOEPqNYXKE3EdPQ8dd4L3.jpeg"
-            alt="Our team collaborating"
-            width={1920}
-            height={400}
-            className="w-full h-[300px] md:h-[400px] object-cover"
-            priority
-          />
-        </section>
-      </FadeInWhenVisible>
-      <Mission />
-      <Contact />
+      </section>
     </>
   )
 }
-
